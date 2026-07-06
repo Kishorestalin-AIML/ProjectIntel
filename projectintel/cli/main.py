@@ -21,20 +21,7 @@ from projectintel.analyzer.semantic.unused_function_detector import (
     UnusedFunctionDetector,
 )
 from projectintel.analyzer.semantic import SemanticAnalyzer
-from projectintel.visualization.dependency_graph_renderer import (
-    DependencyGraphRenderer,
-)
-from projectintel.visualization.call_graph_renderer import (
-    CallGraphRenderer,
-)
 
-from projectintel.visualization.execution_flow_renderer import (
-    ExecutionFlowRenderer,
-)
-from projectintel.visualization.graph_exporter import GraphExporter
-from projectintel.visualization.visualization_manager import (
-    VisualizationManager,
-)
 # ----------------------------
 # Phase 3 (Future)
 # ----------------------------
@@ -78,32 +65,7 @@ class ProjectIntelCLI:
         ExecutionFlow(project).build()
         CriticalFunctionAnalyzer(project).analyze()
         UnusedFunctionDetector(project).detect()
-    
-
-        dependency_graph = DependencyGraphRenderer(project).build()
-        call_graph = CallGraphRenderer(project).build()
-        execution_graph = ExecutionFlowRenderer(project).build()
-        exporter = GraphExporter()
-        VisualizationManager(project).generate()
-
-        project.dependency_graph_image = exporter.export(
-            dependency_graph,
-            "dependency_graph.png",
-            "Dependency Graph",
-        )
-
-        project.call_graph_image = exporter.export(
-            call_graph,
-            "call_graph.png",
-            "Function Call Graph",
-            )
-
-        project.execution_flow_image = exporter.export(
-                execution_graph,
-            "execution_flow.png",
-            "Execution Flow",
-            )
-        
+            
         return project
 
 
