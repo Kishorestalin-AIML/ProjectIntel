@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "projectintel"
 version = "0.1.0"
-description = "Static analysis toolkit for understanding Python projects."
+description = "A Python toolkit for static analysis, project understanding, and automated code insights."
 readme = "README.md"
 requires-python = ">=3.10"
 
@@ -15,7 +15,40 @@ authors = [
 
 license = { text = "MIT" }
 
+keywords = [
+    "python",
+    "static-analysis",
+    "code-analysis",
+    "project-analysis",
+    "developer-tools",
+    "automation",
+    "software-engineering"
+]
+
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+
+    "Topic :: Software Development",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Utilities"
+]
+
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Kishorestalin-AIML/ProjectIntel"
+Repository = "https://github.com/Kishorestalin-AIML/ProjectIntel"
+Issues = "https://github.com/Kishorestalin-AIML/ProjectIntel/issues"
 
 [tool.setuptools]
 include-package-data = true
