@@ -1,459 +1,200 @@
-# ProjectIntel
+ProjectIntel
 
-<p align="center">
+Python Version License: MIT
 
-**A Python toolkit for static code analysis, project understanding, dependency visualization, and automated software insights.**
+ProjectIntel is a high-performance static analysis toolkit designed to transform
+raw source code into actionable intelligence. By leveraging Python's Abstract
+Syntax Trees (AST), ProjectIntel maps project structures, resolves complex
+dependency graphs, and builds semantic call graphs to help developers
+understand, maintain, and optimize large-scale Python codebases.
 
-Analyze Python projects, discover hidden dependencies, understand execution flow, detect unused code, and generate meaningful project reports.
+Overview
 
-</p>
+Modern Python projects often suffer from hidden architectural debt: circular
+dependencies, orphan files, and "dead" functions that are never called.
+ProjectIntel provides a multi-phase analysis pipeline that "scans" a directory
+and produces a comprehensive metadata model of the entire project.
 
----
+Why use ProjectIntel?
 
-# Features
+  - Architectural Clarity: Visualize how modules interact and identify tight
+    coupling.
+  - Dependency Auditing: Automatically detect circular dependencies and orphan
+    modules.
+  - Semantic Deep-Dive: Trace execution flows from entry points to leaf
+    functions.
+  - Code Cleanup: Identify unused functions and modules with high-confidence
+    static analysis.
+  - Onboarding: Quickly generate reports for new developers to understand the
+    "critical paths" of a repository.
 
-ProjectIntel helps developers quickly understand any Python project without manually reading every source file.
+Features
 
-## Dependency Analysis
+  - Recursive Project Scanning: Automatically ignores environments (venv),
+    caches (__pycache__), and git metadata.
+  - Dependency Analysis:
+      - Local vs. External import resolution.
+      - Circular dependency detection (Cycle detection).
+      - Orphan file detection (files not imported by any other project file).
+  - Semantic Analysis:
+      - Project-wide Call Graphs: Maps function-to-function calls across
+        different files.
+      - Entry Point Detection: Automatically identifies if __name__ ==
+        "__main__": blocks.
+      - Execution Flow: Traces the recursive path of execution from entry
+        points.
+      - Function Criticality: Ranks functions based on their centrality
+        (in-degree/out-degree) in the call graph.
+  - Structured Reporting: Generate summaries, dependency maps, and semantic
+    insights directly to the terminal or via API.
 
-Understand how files and modules are connected.
+Installation
 
-### What it solves
+ProjectIntel requires Python 3.10 or higher.
 
-- Finds module dependencies
-- Detects dependency cycles
-- Shows reverse dependencies
-- Identifies orphan modules
+# Clone the repository
+git clone https://github.com/Kishorestalin-AIML/ProjectIntel.git
+cd ProjectIntel
 
-### Example
+# Install via pip
+pip install .
 
-```
-project/
-│
-├── app.py
-├── auth.py
-├── database.py
-└── config.py
-```
+Quick Start
 
-Output
+Using the CLI
 
-```
-app.py
- ├── auth.py
- ├── database.py
- └── config.py
-```
+Analyze any Python project directory by running:
 
----
+python run.py /path/to/your/project
 
-## Semantic Analysis
+Using the Python API
 
-Analyze source code structure using Python AST.
-
-### What it solves
-
-- Detect function calls
-- Build call graphs
-- Understand execution flow
-- Discover entry points
-- Detect critical functions
-
-Example
-
-```python
-def login():
-    validate()
-    authenticate()
-    dashboard()
-```
-
-Generated Call Graph
-
-```
-login
- ├── validate
- ├── authenticate
- └── dashboard
-```
-
----
-
-## Call Graph Generation
-
-Automatically generates function-to-function relationships.
-
-### Objective
-
-Understand how execution moves through the project.
-
-Example
-
-```
-main()
-
-↓
-
-load_config()
-
-↓
-
-connect_database()
-
-↓
-
-start_server()
-```
-
----
-
-## Execution Flow Analysis
-
-Trace how execution moves from one function to another.
-
-Useful for
-
-- debugging
-- maintenance
-- onboarding new developers
-
----
-
-## Reverse Dependency Analysis
-
-Instead of asking
-
-> What does this module import?
-
-ProjectIntel answers
-
-> Which modules depend on this file?
-
-Example
-
-```
-database.py
-
-↑
-app.py
-
-↑
-analytics.py
-
-↑
-report.py
-```
-
----
-
-## Unused Function Detection
-
-Detects functions that are never called.
-
-Example
-
-```python
-def old_function():
-    pass
-```
-
-Output
-
-```
-Unused Function Found
-
-old_function()
-```
-
----
-
-## Entry Point Detection
-
-Automatically finds
-
-- main()
-- __main__
-- application starting points
-
-Example
-
-```python
-if __name__ == "__main__":
-    main()
-```
-
----
-
-## Project Scanner
-
-Scans the complete Python project.
-
-Collects
-
-- Python files
-- Packages
-- Imports
-- Classes
-- Functions
-- Statistics
-
----
-
-## Report Generation
-
-Generate reports for
-
-- Dependency Analysis
-- Semantic Analysis
-- Summary Report
-- Visualization Report
-
----
-
-# Project Structure
-
-```
-projectintel/
-
-├── analyzer/
-│   ├── dependency/
-│   └── semantic/
-│
-├── cli/
-│
-├── graph/
-│
-├── models/
-│
-├── reporter/
-│
-├── scanner/
-│
-└── utils/
-```
-
----
-
-# Installation
-
-Install using pip
-
-```bash
-pip install projectintel
-```
-
----
-
-# Quick Start
-
-```python
-import projectintel
-```
-
-Analyze a project
-
-```python
 from projectintel.scanner.project_scanner import ProjectScanner
+from projectintel.analyzer.dependency.dependency_builder import DependencyBuilder
+from projectintel.analyzer.semantic.semantic_analyzer import SemanticAnalyzer
 
-scanner = ProjectScanner("my_project")
-scanner.scan()
-```
+# 1. Scan the project structure
+scanner = ProjectScanner("./my_project")
+project = scanner.scan_project()
 
-Generate reports
+# 2. Run Dependency Analysis
+DependencyBuilder(project).build()
 
-```python
-from projectintel.reporter.summary_report import SummaryReport
+# 3. Run Semantic Analysis (Call Graphs, etc.)
+SemanticAnalyzer(project).analyze()
 
-report = SummaryReport()
-```
+# 4. Access the intelligence
+print(f"Total Functions: {project.total_functions}")
+print(f"Detected Cycles: {project.cycles}")
+for func, score in project.critical_functions[:5]:
+    print(f"Critical Path: {func} (Score: {score})")
 
----
+Architecture
 
-# Example Workflow
+ProjectIntel operates in four distinct phases:
 
-```
-Python Project
+| Phase       | Name             | Responsibility                                                            |
+| :---------- | :--------------- | :------------------------------------------------------------------------ |
+| **Phase 1** | **Discovery**    | Recursively finds `.py` files; extracts classes and function names.       |
+| **Phase 2** | **Dependency**   | Resolves imports; builds file-level directed graphs; detects cycles.      |
+| **Phase 3** | **Semantics**    | Extracts function calls; builds call graphs; identifies entry points.     |
+| **Phase 4** | **Intelligence** | (In Progress) Data visualization, HTML reports, and dashboard generation. |
 
-↓
+API Reference
 
-Project Scanner
+ProjectScanner
 
-↓
+The entry point for scanning a directory.
 
-Dependency Analysis
+  - __init__(root_path: str): Initializes the scanner with the project root.
+  - scan_project() -> ProjectMetadata: Executes Phase 1 analysis.
+      - Returns: A ProjectMetadata object containing a list of FileMetadata.
 
-↓
+DependencyBuilder
 
-Semantic Analysis
+Constructs the module-level dependency graph.
 
-↓
+  - __init__(metadata: ProjectMetadata): Requires scanned metadata.
+  - build() -> dict: Resolves all imports and populates
+    project.dependency_graph.
 
-Call Graph
+SemanticAnalyzer
 
-↓
+Orchestrates the Phase 3 semantic pipeline.
 
-Execution Flow
+  - analyze(): Runs the following internal sub-analyzers:
+      - CallGraphBuilder: Maps function calls.
+      - EntryPointDetector: Finds script start points.
+      - CriticalFunctionAnalyzer: Scores functions by importance.
+      - UnusedFunctionDetector: Identifies potential dead code.
 
-↓
+ProjectMetadata (Model)
 
-Reports
-```
+The central data structure containing the project's state.
 
----
+| Attribute            | Type                    | Description                              |
+| :------------------- | :---------------------- | :--------------------------------------- |
+| `files`              | `List[FileMetadata]`    | Metadata for every individual file.      |
+| `dependency_graph`   | `Dict[str, List[str]]`  | Map of `file -> [dependencies]`.         |
+| `call_graph`         | `Dict[str, List[str]]`  | Map of `function -> [called_functions]`. |
+| `critical_functions` | `List[Tuple[str, int]]` | Functions ranked by call frequency.      |
+| `cycles`             | `List[List[str]]`       | Lists of files forming circular imports. |
 
-# Modules
+Use Cases
 
-## Scanner
+1.  Refactoring: Identify "Orphan Files" that are no longer imported and can be
+    safely deleted.
+2.  Onboarding: Use the "Execution Flow" to show new developers exactly what
+    happens when the main script runs.
+3.  Risk Management: Find "Critical Functions." If a function has a high score,
+    a bug inside it will likely impact the entire system.
+4.  Architecture Validation: Ensure that your utils module doesn't accidentally
+    depend on your main module (Cycle Detection).
 
-Responsible for scanning project files.
+Code Examples & Expected Outputs
 
-### Components
+Detecting Cycles
 
-- Project Scanner
-- Python Scanner
-- File Scanner
+If A.py imports B.py, and B.py imports A.py:
 
----
+# Output from project.cycles
+[['A.py', 'B.py', 'A.py']]
 
-## Analyzer
+Critical Functions
 
-Responsible for analyzing source code.
+Functions are scored by incoming_calls + outgoing_calls.
 
-### Dependency Analyzer
+Critical Functions:
+Auth.login                     Score : 8
+Database.connect               Score : 5
+utils.hash_password            Score : 3
 
-- Import Extractor
-- Dependency Builder
-- Cycle Detector
-- Reverse Dependency
-- Orphan Detector
+Roadmap
 
-### Semantic Analyzer
+- [ ] Phase 4 Visualization: Export graphs to Graphviz (DOT) and interactive
+  HTML.
+- [ ] Framework Support: Specialized entry-point detection for FastAPI, Flask,
+  and Django.
+- [ ] Type Hint Analysis: Improve call resolution using PEP 484 type hints.
+- [ ] Complexity Metrics: Integration of Cyclomatic Complexity (McCabe) per
+  function.
 
-- Call Extractor
-- Call Graph Builder
-- Execution Flow
-- Critical Function Analyzer
-- Entry Point Detector
-- Reverse Call Graph
-- Unused Function Detector
+Contributing
 
----
+Contributions are welcome! Please follow these steps:
 
-## Graph
+1.  Fork the Project.
+2.  Create your Feature Branch (git checkout -b feature/AmazingFeature).
+3.  Commit your Changes (git commit -m 'Add some AmazingFeature').
+4.  Push to the Branch (git push origin feature/AmazingFeature).
+5.  Open a Pull Request.
 
-Generates graph representations.
+License
 
-Includes
+Distributed under the MIT License. See LICENSE for more information.
 
-- Dependency Graph
-- Call Graph
-- Execution Graph
+Author
 
----
+Kishore Stalin - GitHub Profile
 
-## Models
-
-Contains metadata models
-
-Examples
-
-- Function Metadata
-- Class Metadata
-- File Metadata
-- Import Metadata
-- Quality Models
-- Project Statistics
-
----
-
-## Reporter
-
-Generates reports
-
-- Summary Report
-- Dependency Report
-- Semantic Report
-- Visualization Report
-
----
-
-# Supported Python Versions
-
-- Python 3.10
-- Python 3.11
-- Python 3.12
-- Python 3.13
-
----
-
-# Roadmap
-
-Version 0.2
-
-- HTML Reports
-- Interactive Graph Viewer
-- CLI Improvements
-
-Version 0.3
-
-- Code Complexity Analysis
-- Security Analysis
-- Dead Code Detection
-
-Version 1.0
-
-- Complete Static Analysis Platform
-- Plugin System
-- VS Code Integration
-
----
-
-# Why ProjectIntel?
-
-Reading thousands of lines of unfamiliar code is difficult.
-
-ProjectIntel helps developers
-
-- Understand large codebases
-- Find dependencies
-- Visualize execution
-- Detect unused code
-- Generate project documentation
-- Speed up onboarding
-
----
-
-# Contributing
-
-Contributions are welcome.
-
-1. Fork the repository
-2. Create a feature branch
-3. Commit changes
-4. Open a Pull Request
-
----
-
-# License
-
-This project is licensed under the MIT License.
-
----
-
-# Author
-
-**Kishore Stalin**
-
-GitHub
-
-https://github.com/Kishorestalin-AIML
-
----
-
-# Support
-
-If you find this project useful,
-
-⭐ Star the repository
-
-Report bugs using GitHub Issues.
+Documentation generated by ProjectIntel - Understanding code, one AST at a time.
