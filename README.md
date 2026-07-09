@@ -170,15 +170,6 @@ utils.hash_password     Score: 3
 
 ---
 
-## Roadmap
-
-- [ ] Phase 4: export graphs to Graphviz (DOT) and interactive HTML
-- [ ] Framework-specific entry point detection (FastAPI, Flask, Django)
-- [ ] Call resolution using PEP 484 type hints
-- [ ] Cyclomatic complexity (McCabe) per function
-
----
-
 ## Contributing
 
 1. Fork the repository.
