@@ -1,19 +1,16 @@
 ProjectIntel
+# ProjectIntel
 
-Python Version License: MIT
+[![PyPI](https://img.shields.io/pypi/v/projectintel.svg)](https://pypi.org/project/projectintel/)
+![Python](https://img.shields.io/badge/python-3.10%20|%203.11%20|%203.12%20|%203.13-blue)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+![GitHub Repo stars](https://img.shields.io/github/stars/Kishorestalin-AIML/ProjectIntel?style=social)
+![GitHub forks](https://img.shields.io/github/forks/Kishorestalin-AIML/ProjectIntel?style=social)
+![GitHub last commit](https://img.shields.io/github/last-commit/Kishorestalin-AIML/ProjectIntel)
+![GitHub issues](https://img.shields.io/github/issues/Kishorestalin-AIML/ProjectIntel)
+![GitHub License](https://img.shields.io/github/license/Kishorestalin-AIML/ProjectIntel)
 
-ProjectIntel is a high-performance static analysis toolkit designed to transform
-raw source code into actionable intelligence. By leveraging Python's Abstract
-Syntax Trees (AST), ProjectIntel maps project structures, resolves complex
-dependency graphs, and builds semantic call graphs to help developers
-understand, maintain, and optimize large-scale Python codebases.
-
-Overview
-
-Modern Python projects often suffer from hidden architectural debt: circular
-dependencies, orphan files, and "dead" functions that are never called.
-ProjectIntel provides a multi-phase analysis pipeline that "scans" a directory
-and produces a comprehensive metadata model of the entire project.
+A powerful Python package for static code analysis, dependency analysis, semantic analysis, execution flow visualization, and project intelligence.
 
 Why use ProjectIntel?
 
