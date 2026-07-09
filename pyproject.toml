@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "projectintel"
-version = "0.1.1"
+version = "0.1.3"
 description = "A Python toolkit for static analysis, project understanding, and automated code insights."
-readme = "README.md"
+readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
 
 authors = [
-    { name = "Kishore Stalin" }
+    { name = "Kishore Stalin" , email = "kishorestalin75@gmail.com"}
 ]
 
 license = { text = "MIT" }
