@@ -5,6 +5,60 @@ All notable changes to **ProjectIntel** are documented in this file.
 The format is based on **Keep a Changelog** and this project follows **Semantic Versioning (SemVer)**.
 
 ---
+## [1.0.1] - 2026-07-11
+
+### Fixed
+- Fixed package version synchronization between the package metadata and runtime `__version__`.
+- Corrected release packaging to ensure the installed package reports the correct version.
+- Improved release validation before publishing to PyPI.
+
+### Changed
+- Rebuilt and republished the distribution with corrected package metadata.
+- Refined the package release workflow for future automated publishing.
+
+---
+
+## [1.0.0] - 2026-07-11
+
+### Added
+- First stable release of ProjectIntel.
+- Repository scanning for Python projects.
+- AST-based static code analysis.
+- Import and dependency extraction.
+- Dependency graph generation.
+- Function and class discovery.
+- Reverse dependency analysis.
+- HTML project analysis report generation.
+- Project metadata extraction.
+- Command-line interface (CLI) for project analysis.
+- Comprehensive project documentation.
+
+### Changed
+- Promoted ProjectIntel from pre-release to stable `1.0.0`.
+- Improved project structure and package organization.
+- Enhanced documentation and README.
+
+### Fixed
+- Multiple bug fixes and stability improvements across the analysis pipeline.
+
+---
+
+## [0.1.5] - 2026-07-09
+
+### Added
+- Improved documentation and project guides.
+- Added `CHANGELOG.md`.
+- Added `CONTRIBUTING.md`.
+- Added issue templates and contribution workflow documentation.
+
+### Changed
+- Updated README with installation instructions, usage examples, badges, and project overview.
+- Improved PyPI package description and metadata.
+- Refined project structure and packaging configuration.
+
+### Fixed
+- Fixed documentation inconsistencies.
+- Improved package configuration for PyPI distribution.
 
 ## [0.1.4] - 2026-07-09
 
