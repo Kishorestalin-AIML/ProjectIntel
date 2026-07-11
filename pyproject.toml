@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "projectintel"
-version = "0.1.5"
+version = "1.0.1"
 description = "A Python toolkit for static analysis, project understanding, and automated code insights."
 readme = { file = "README.md", content-type = "text/markdown" }
 requires-python = ">=3.10"
