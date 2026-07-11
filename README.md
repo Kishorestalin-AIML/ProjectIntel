@@ -5,48 +5,84 @@
 [![PyPI Version](https://img.shields.io/pypi/v/projectintel.svg)](https://pypi.org/project/projectintel/)
 [![PyPI Downloads](https://img.shields.io/pypi/dm/projectintel)](https://pypi.org/project/projectintel/)
 
-Static analysis toolkit for Python codebases. ProjectIntel parses a project with the `ast` module, builds its dependency and call graphs, and reports on structural issues: circular imports, orphan files, dead code, and critical functions.
+**ProjectIntel** is a static analysis toolkit for Python projects. It scans a project directory, analyzes every Python source file (`.py`), builds dependency and function call graphs, and reports architectural insights such as circular imports, orphan files, unused functions, entry points, and critical functions.
 
 ---
 
-## Contents
+# Why ProjectIntel?
 
-- [Features](#features)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Architecture](#architecture)
-- [API Reference](#api-reference)
-- [Output Examples](#output-examples)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
+Understanding an unfamiliar Python codebase can take hours.
+
+ProjectIntel automates this process by scanning an entire Python project and extracting its structure without executing any code.
+
+It is useful for:
+
+- Understanding open-source repositories
+- Exploring unfamiliar codebases
+- Software architecture analysis
+- Static code inspection
+- Developer onboarding
+- Code documentation
 
 ---
 
-## Features
+# What ProjectIntel Analyzes
 
-- Recursive project scanning that skips `venv`, `__pycache__`, and `.git`
-- Import resolution, separating local and external dependencies
+ProjectIntel performs **static analysis only on Python source files (`.py`)**.
+
+When you provide a project folder path, ProjectIntel:
+
+- Recursively scans every `.py` file.
+- Extracts imports, classes, and functions.
+- Builds dependency relationships.
+- Creates function call graphs.
+- Detects entry points.
+- Detects circular imports.
+- Detects orphan files.
+- Detects unused functions.
+
+The following files and folders are ignored during analysis:
+
+- `README.md`
+- `.txt`
+- `.json`
+- `.csv`
+- Images
+- HTML files
+- CSS files
+- `venv`
+- `__pycache__`
+- `.git`
+
+---
+
+# Features
+
+- Recursive project scanning
+- Python AST parsing
+- Import analysis
+- Dependency graph generation
+- Reverse dependency analysis
 - Circular dependency detection
-- Orphan file detection (files not imported anywhere in the project)
-- Project-wide function call graph
-- Entry point detection (`if __name__ == "__main__":`)
-- Execution flow tracing from each entry point
-- Function criticality ranking, by in-degree/out-degree in the call graph
+- Function call graph
+- Entry point detection
+- Execution flow tracing
+- Critical function ranking
 - Unused function detection
-- Reporting to the terminal or via the Python API
+- Terminal-based reporting
+- Python API support
 
 ---
 
-## Installation
+# Installation
 
-Requires Python 3.10+.
+Requires Python **3.10+**
 
 ```bash
 pip install projectintel
 ```
 
-The CLI script (`run.py`) is not part of the PyPI distribution. To use the CLI, clone the repository instead:
+To use the development version:
 
 ```bash
 git clone https://github.com/Kishorestalin-AIML/ProjectIntel.git
@@ -56,134 +92,612 @@ pip install -e .
 
 ---
 
-## Usage
+# Usage
 
-### CLI
+## Command Line
+
+Provide the **root folder of your Python project**.
 
 ```bash
-python run.py /path/to/your/project
+python run.py /path/to/project
 ```
 
-### Python API
+Example:
+
+```bash
+python run.py ./sample_project
+```
+
+ProjectIntel will recursively scan the folder and analyze every `.py` file found inside it.
+
+---
+
+## Python API
 
 ```python
 from projectintel.scanner.project_scanner import ProjectScanner
-from projectintel.analyzer.dependency import DependencyBuilder, ReverseDependency, CycleDetector, OrphanDetector
+from projectintel.analyzer.dependency import (
+    DependencyBuilder,
+    ReverseDependency,
+    CycleDetector,
+    OrphanDetector,
+)
 from projectintel.analyzer.semantic import SemanticAnalyzer
 
-# 1. Scan the project structure
-scanner = ProjectScanner("./my_project")
+# Path to the Python project
+project_path = "./sample_project"
+
+# Scan the project
+scanner = ProjectScanner(project_path)
 project = scanner.scan_project()
 
-# 2. Dependency analysis
+# Dependency analysis
 DependencyBuilder(project).build()
 ReverseDependency(project).build()
 CycleDetector(project).detect()
 OrphanDetector(project).detect()
 
-# 3. Semantic analysis (call graph, entry points, critical/unused functions)
+# Semantic analysis
 SemanticAnalyzer(project).analyze()
 
-# 4. Read the results
-print(f"Total functions: {project.total_functions}")
-print(f"Circular dependencies: {project.cycles}")
-print(f"Orphan files: {project.orphan_files}")
-
-for func, score in project.critical_functions[:5]:
-    print(f"{func}: {score}")
+# Display results
+print(project.total_files)
+print(project.total_functions)
+print(project.cycles)
+print(project.orphan_files)
 ```
 
 ---
 
-## Architecture
+# Analysis Workflow
 
-Analysis runs in four phases:
-
-| Phase | Name | Responsibility |
-| :--- | :--- | :--- |
-| 1 | Discovery | Recursively finds `.py` files; extracts classes, functions, and imports. |
-| 2 | Dependency | Resolves imports; builds the file-level dependency graph; detects cycles and orphan files. |
-| 3 | Semantics | Extracts function calls; builds the call graph; detects entry points and unused functions. |
-| 4 | Intelligence | *In progress.* Graph visualization and HTML report generation. |
-
----
-
-## API Reference
-
-### `ProjectScanner`
-
-Entry point for scanning a directory (Phase 1).
-
-- `__init__(root_path: str)`
-- `scan_project() -> ProjectMetadata`
-
-### `DependencyBuilder`, `ReverseDependency`, `CycleDetector`, `OrphanDetector`
-
-Phase 2 analyzers. Each takes a `ProjectMetadata` instance and writes into it.
-
-| Class | Method | Populates |
-| :--- | :--- | :--- |
-| `DependencyBuilder` | `build()` | `dependency_graph` |
-| `ReverseDependency` | `build()` | `reverse_dependencies` |
-| `CycleDetector` | `detect()` | `cycles` (requires `dependency_graph`) |
-| `OrphanDetector` | `detect()` | `orphan_files` (requires `reverse_dependencies`) |
-
-### `SemanticAnalyzer`
-
-Runs the full Phase 3 pipeline in one call: `CallGraphBuilder`, `ReverseCallGraph`, `EntryPointDetector`, `ExecutionFlow`, `CriticalFunctionAnalyzer`, `UnusedFunctionDetector`.
-
-- `__init__(project: ProjectMetadata)`
-- `analyze()`
-
-### `ProjectMetadata` (model)
-
-| Attribute | Type | Description |
-| :--- | :--- | :--- |
-| `files` | `List[FileMetadata]` | Metadata for every scanned file. |
-| `dependency_graph` | `Dict[str, List[str]]` | `file -> [dependencies]` |
-| `reverse_dependencies` | `Dict[str, List[str]]` | `file -> [dependents]` |
-| `orphan_files` | `List[str]` | Files not imported anywhere in the project. |
-| `cycles` | `List[List[str]]` | Files forming circular imports. |
-| `call_graph` | `Dict[str, List[str]]` | `function -> [called_functions]` |
-| `critical_functions` | `List[Tuple[str, int]]` | Functions ranked by call graph centrality. |
-| `unused_functions` | `List[str]` | Functions with no detected callers. |
-| `total_files`, `total_classes`, `total_functions` | `int` | Project-level counts. |
+```
+Project Folder
+        │
+        ▼
+Scan all .py files
+        │
+        ▼
+Extract
+• Imports
+• Classes
+• Functions
+        │
+        ▼
+Dependency Analysis
+        │
+        ▼
+Call Graph Analysis
+        │
+        ▼
+Project Reports
+```
 
 ---
 
-## Output Examples
+# Sample Output
 
-**Cycle detection.** If `A.py` imports `B.py` and `B.py` imports `A.py`:
+```
+==================================================
+            PROJECTINTEL ANALYSIS REPORT
+==================================================
+
+Project Path:
+sample_project/
+
+----------------------------------------
+Project Summary
+----------------------------------------
+
+Python Files          : 8
+Classes               : 5
+Functions             : 42
+Imports               : 37
+
+----------------------------------------
+Dependency Analysis
+----------------------------------------
+
+Circular Imports      : 1
+Orphan Files          : 2
+
+Circular Dependency:
+
+database.py
+   ↓
+users.py
+   ↓
+database.py
+
+Orphan Files:
+
+analytics.py
+helpers.py
+
+----------------------------------------
+Semantic Analysis
+----------------------------------------
+
+Entry Points:
+
+main.py
+
+Critical Functions
+
+Auth.login                 Score: 8
+Database.connect           Score: 6
+User.load_profile          Score: 5
+
+Unused Functions
+
+debug_print()
+old_login()
+
+==================================================
+Analysis Completed Successfully
+==================================================
+```
+
+---
+
+# Project Architecture
+
+| Phase | Description |
+|------|-------------|
+| Discovery | Scan every `.py` file in the project folder |
+| Parsing | Extract imports, classes, and functions using Python AST |
+| Dependency Analysis | Build dependency and reverse dependency graphs |
+| Semantic Analysis | Build call graphs and execution flow |
+| Reporting | Display project insights in the terminal |
+
+---
+# ProjectIntel API Reference
+
+This document describes the public classes, methods, and analysis modules available in ProjectIntel.
+
+---
+
+# Scanner Module
+
+## ProjectScanner
+
+Scans an entire Python project and extracts metadata from every `.py` file.
+
+### Constructor
 
 ```python
-# project.cycles
-[['A.py', 'B.py', 'A.py']]
+ProjectScanner(root_path: str)
 ```
 
-**Critical functions.** Scored by `incoming_calls + outgoing_calls`:
+### Parameters
 
-```text
-Auth.login              Score: 8
-Database.connect        Score: 5
-utils.hash_password     Score: 3
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| root_path | str | Root directory of the Python project to analyze. |
+
+---
+
+### Methods
+
+#### scan_project()
+
+```python
+scan_project() -> ProjectMetadata
+```
+
+Scans the supplied project directory recursively.
+
+### Performs
+
+- Finds every Python source file (`.py`)
+- Skips
+  - `venv`
+  - `.git`
+  - `__pycache__`
+- Parses files using Python AST
+- Extracts
+  - imports
+  - classes
+  - functions
+
+Returns a populated `ProjectMetadata` object.
+
+---
+
+# Dependency Analysis
+
+## DependencyBuilder
+
+Builds the project dependency graph.
+
+### Constructor
+
+```python
+DependencyBuilder(project)
+```
+
+### Methods
+
+#### build()
+
+```python
+build()
+```
+
+Creates
+
+```
+file.py
+    ↓
+dependency.py
+```
+
+Stores results inside
+
+```python
+project.dependency_graph
 ```
 
 ---
 
-## Contributing
+## ReverseDependency
+
+Builds reverse dependency relationships.
+
+### Constructor
+
+```python
+ReverseDependency(project)
+```
+
+### Methods
+
+#### build()
+
+Creates
+
+```
+dependency.py
+      ↓
+files importing it
+```
+
+Stores results in
+
+```python
+project.reverse_dependencies
+```
+
+---
+
+## CycleDetector
+
+Detects circular imports.
+
+### Constructor
+
+```python
+CycleDetector(project)
+```
+
+### Methods
+
+#### detect()
+
+Finds dependency cycles such as
+
+```
+A.py
+ ↓
+B.py
+ ↓
+A.py
+```
+
+Stores results in
+
+```python
+project.cycles
+```
+
+---
+
+## OrphanDetector
+
+Finds files that are never imported.
+
+### Constructor
+
+```python
+OrphanDetector(project)
+```
+
+### Methods
+
+#### detect()
+
+Stores
+
+```python
+project.orphan_files
+```
+
+---
+
+# Semantic Analysis
+
+## SemanticAnalyzer
+
+Runs the complete semantic analysis pipeline.
+
+### Constructor
+
+```python
+SemanticAnalyzer(project)
+```
+
+### Methods
+
+#### analyze()
+
+Executes
+
+- CallGraphBuilder
+- ReverseCallGraph
+- EntryPointDetector
+- ExecutionFlow
+- CriticalFunctionAnalyzer
+- UnusedFunctionDetector
+
+---
+
+# Call Graph
+
+## CallGraphBuilder
+
+Builds relationships between functions.
+
+Example
+
+```
+main()
+
+↓
+
+login()
+
+↓
+
+validate_user()
+
+↓
+
+database_connect()
+```
+
+Output
+
+```python
+project.call_graph
+```
+
+---
+
+## ReverseCallGraph
+
+Builds reverse function relationships.
+
+Example
+
+```
+database_connect()
+
+↑
+
+login()
+
+↑
+
+main()
+```
+
+Output
+
+```python
+project.reverse_call_graph
+```
+
+---
+
+# Entry Point Detection
+
+## EntryPointDetector
+
+Finds Python entry points.
+
+Detects
+
+```python
+if __name__ == "__main__":
+```
+
+Stores
+
+```python
+project.entry_points
+```
+
+---
+
+# Execution Flow
+
+## ExecutionFlow
+
+Traverses the call graph beginning at each entry point.
+
+Stores
+
+```python
+project.execution_flow
+```
+
+---
+
+# Critical Function Analyzer
+
+## CriticalFunctionAnalyzer
+
+Ranks functions according to graph connectivity.
+
+Score
+
+```
+Incoming Calls
+      +
+Outgoing Calls
+```
+
+Stores
+
+```python
+project.critical_functions
+```
+
+---
+
+# Unused Function Detector
+
+## UnusedFunctionDetector
+
+Finds functions that are never called.
+
+Stores
+
+```python
+project.unused_functions
+```
+
+---
+
+# Project Metadata
+
+The analysis results are stored in a `ProjectMetadata` object.
+
+## Important Attributes
+
+| Attribute | Description |
+|------------|-------------|
+| files | List of scanned Python files |
+| total_files | Number of Python files |
+| total_classes | Number of classes |
+| total_functions | Number of functions |
+| dependency_graph | Module dependency graph |
+| reverse_dependencies | Reverse dependency graph |
+| cycles | Circular imports |
+| orphan_files | Files never imported |
+| call_graph | Function call graph |
+| reverse_call_graph | Reverse function graph |
+| entry_points | Project entry points |
+| execution_flow | Execution paths |
+| critical_functions | Ranked important functions |
+| unused_functions | Dead functions |
+
+---
+
+# Typical Usage
+
+```python
+from projectintel.scanner.project_scanner import ProjectScanner
+from projectintel.analyzer.dependency import (
+    DependencyBuilder,
+    ReverseDependency,
+    CycleDetector,
+    OrphanDetector
+)
+from projectintel.analyzer.semantic import SemanticAnalyzer
+
+scanner = ProjectScanner("./sample_project")
+project = scanner.scan_project()
+
+DependencyBuilder(project).build()
+ReverseDependency(project).build()
+CycleDetector(project).detect()
+OrphanDetector(project).detect()
+
+SemanticAnalyzer(project).analyze()
+
+print(project.total_files)
+print(project.cycles)
+print(project.call_graph)
+```
+
+---
+
+# Analysis Pipeline
+
+```
+Project Folder
+      │
+      ▼
+ProjectScanner
+      │
+      ▼
+DependencyBuilder
+      │
+      ▼
+ReverseDependency
+      │
+      ▼
+CycleDetector
+      │
+      ▼
+OrphanDetector
+      │
+      ▼
+SemanticAnalyzer
+      │
+      ▼
+ProjectMetadata
+```
+
+
+# Contributing
 
 1. Fork the repository.
-2. Create a feature branch: `git checkout -b feature/your-feature`.
-3. Commit your changes: `git commit -m 'Add your feature'`.
-4. Push the branch: `git push origin feature/your-feature`.
-5. Open a pull request.
+2. Create a new branch.
+
+```bash
+git checkout -b feature/my-feature
+```
+
+3. Commit your changes.
+
+```bash
+git commit -m "Add new feature"
+```
+
+4. Push the branch.
+
+```bash
+git push origin feature/my-feature
+```
+
+5. Open a Pull Request.
 
 ---
 
-## License
+# License
 
-MIT. See [`LICENSE`](LICENSE).
+This project is licensed under the MIT License.
 
-## Author
+See the `LICENSE` file for more information.
 
-Kishore Stalin — [GitHub](https://github.com/Kishorestalin-AIML)
+---
+
+# Author
+
+**Kishore Stalin**
+
+GitHub: https://github.com/Kishorestalin-AIML
+
+PyPI: https://pypi.org/project/projectintel/
